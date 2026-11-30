@@ -65,6 +65,12 @@ export default function ProfileEditPage({ currentUser, onSave }: ProfileEditPage
         }
     };
 
+    const handlePasswordReset = () => {
+        if (isSavingRef.current) return;
+        if (isDirty && !window.confirm("저장하지 않은 변경사항은 사라집니다. 비밀번호 재설정으로 이동하시겠습니까?")) return;
+        navigate("/forgot-password", { state: { source: "profile" } });
+    };
+
     return (
         <div className="mx-auto flex w-full max-w-md flex-col gap-8">
             <form className="flex flex-col gap-6" onSubmit={handleSubmit} aria-busy={isSaving} noValidate>
@@ -97,7 +103,7 @@ export default function ProfileEditPage({ currentUser, onSave }: ProfileEditPage
                         </div>
                     );
                 })}
-                {submitError && <p role="alert" className="break-words text-sm text-kta-red">{submitError}</p>}
+                {submitError && <p role="alert" className="wrap-break-words text-sm text-kta-red">{submitError}</p>}
                 <div className="flex items-center gap-3 border-t border-kta-border pt-5">
                     <button type="button" onClick={() => navigate("/me")} disabled={isSaving} className="min-h-12 flex-1 rounded-kta-md border border-kta-border bg-kta-surface text-sm font-bold text-kta-text disabled:opacity-50">취소</button>
                     <button type="submit" disabled={isSaving || !isDirty} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-kta-md bg-kta-navy text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
@@ -108,7 +114,7 @@ export default function ProfileEditPage({ currentUser, onSave }: ProfileEditPage
 
             <section aria-labelledby="profile-security-title" className="flex flex-col gap-4 border-t border-kta-border pt-6">
                 <h2 id="profile-security-title" className="text-base font-bold text-kta-text">계정 보안</h2>
-                <button type="button" disabled className="min-h-12 w-full rounded-kta-md border border-kta-border bg-kta-surface px-4 text-sm font-semibold text-kta-text disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" onClick={handlePasswordReset} disabled={isSaving} className="min-h-12 w-full rounded-kta-md border border-kta-border bg-kta-surface px-4 text-sm font-semibold text-kta-text hover:bg-kta-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kta-navy disabled:cursor-not-allowed disabled:opacity-50">
                     비밀번호 재설정
                 </button>
             </section>

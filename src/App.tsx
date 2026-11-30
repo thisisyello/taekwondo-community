@@ -92,7 +92,7 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage currentUser={authError ? null : currentUser} isAuthLoading={isAuthLoading} />} />
       <Route
         path="/reset-password"
         element={<ResetPasswordPage recoveryUserId={recoveryUserId} />}
