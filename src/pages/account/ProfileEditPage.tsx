@@ -66,43 +66,52 @@ export default function ProfileEditPage({ currentUser, onSave }: ProfileEditPage
     };
 
     return (
-        <form className="mx-auto flex w-full max-w-md flex-col gap-6" onSubmit={handleSubmit} aria-busy={isSaving} noValidate>
-            {fields.map(({ key, label, autoComplete, maxLength, placeholder }) => {
-                const error = hasSubmitted || touched[key] ? errors[key] : undefined;
-                const id = `profile-${key}`;
-                return (
-                    <div key={key} className="flex flex-col gap-2">
-                        <label htmlFor={id} className="text-sm font-semibold text-kta-text">{label}</label>
-                        <input
-                            id={id}
-                            name={key}
-                            type={key === "phoneNumber" ? "tel" : "text"}
-                            autoComplete={autoComplete}
-                            maxLength={maxLength}
-                            placeholder={placeholder}
-                            value={values[key]}
-                            disabled={isSaving}
-                            aria-invalid={Boolean(error)}
-                            aria-describedby={error ? `${id}-error` : undefined}
-                            onBlur={() => setTouched((previous) => ({ ...previous, [key]: true }))}
-                            onChange={(event) => {
-                                const value = key === "phoneNumber" ? formatMobilePhoneNumber(event.target.value) : event.target.value;
-                                setValues((previous) => ({ ...previous, [key]: value }));
-                                setSubmitError(null);
-                            }}
-                            className={`h-12 w-full rounded-kta-md border bg-kta-surface px-3 text-sm outline-none placeholder:text-kta-muted ${error ? "border-kta-red focus:border-kta-red" : "border-kta-border focus:border-kta-navy"}`}
-                        />
-                        {error && <p id={`${id}-error`} className="text-xs font-semibold text-kta-red">{error}</p>}
-                    </div>
-                );
-            })}
-            {submitError && <p role="alert" className="break-words text-sm text-kta-red">{submitError}</p>}
-            <div className="flex items-center gap-3 border-t border-kta-border pt-5">
-                <button type="button" onClick={() => navigate("/me")} disabled={isSaving} className="min-h-12 flex-1 rounded-kta-md border border-kta-border bg-kta-surface text-sm font-bold text-kta-text disabled:opacity-50">취소</button>
-                <button type="submit" disabled={isSaving || !isDirty} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-kta-md bg-kta-navy text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
-                    {isSaving ? "저장 중…" : "저장"}
+        <div className="mx-auto flex w-full max-w-md flex-col gap-8">
+            <form className="flex flex-col gap-6" onSubmit={handleSubmit} aria-busy={isSaving} noValidate>
+                {fields.map(({ key, label, autoComplete, maxLength, placeholder }) => {
+                    const error = hasSubmitted || touched[key] ? errors[key] : undefined;
+                    const id = `profile-${key}`;
+                    return (
+                        <div key={key} className="flex flex-col gap-2">
+                            <label htmlFor={id} className="text-sm font-semibold text-kta-text">{label}</label>
+                            <input
+                                id={id}
+                                name={key}
+                                type={key === "phoneNumber" ? "tel" : "text"}
+                                autoComplete={autoComplete}
+                                maxLength={maxLength}
+                                placeholder={placeholder}
+                                value={values[key]}
+                                disabled={isSaving}
+                                aria-invalid={Boolean(error)}
+                                aria-describedby={error ? `${id}-error` : undefined}
+                                onBlur={() => setTouched((previous) => ({ ...previous, [key]: true }))}
+                                onChange={(event) => {
+                                    const value = key === "phoneNumber" ? formatMobilePhoneNumber(event.target.value) : event.target.value;
+                                    setValues((previous) => ({ ...previous, [key]: value }));
+                                    setSubmitError(null);
+                                }}
+                                className={`h-12 w-full rounded-kta-md border bg-kta-surface px-3 text-sm outline-none placeholder:text-kta-muted ${error ? "border-kta-red focus:border-kta-red" : "border-kta-border focus:border-kta-navy"}`}
+                            />
+                            {error && <p id={`${id}-error`} className="text-xs font-semibold text-kta-red">{error}</p>}
+                        </div>
+                    );
+                })}
+                {submitError && <p role="alert" className="break-words text-sm text-kta-red">{submitError}</p>}
+                <div className="flex items-center gap-3 border-t border-kta-border pt-5">
+                    <button type="button" onClick={() => navigate("/me")} disabled={isSaving} className="min-h-12 flex-1 rounded-kta-md border border-kta-border bg-kta-surface text-sm font-bold text-kta-text disabled:opacity-50">취소</button>
+                    <button type="submit" disabled={isSaving || !isDirty} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-kta-md bg-kta-navy text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                        {isSaving ? "저장 중…" : "저장"}
+                    </button>
+                </div>
+            </form>
+
+            <section aria-labelledby="profile-security-title" className="flex flex-col gap-4 border-t border-kta-border pt-6">
+                <h2 id="profile-security-title" className="text-base font-bold text-kta-text">계정 보안</h2>
+                <button type="button" disabled className="min-h-12 w-full rounded-kta-md border border-kta-border bg-kta-surface px-4 text-sm font-semibold text-kta-text disabled:cursor-not-allowed disabled:opacity-50">
+                    비밀번호 재설정
                 </button>
-            </div>
-        </form>
+            </section>
+        </div>
     );
 }
