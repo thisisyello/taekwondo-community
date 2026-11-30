@@ -83,7 +83,7 @@ export default function PostList({
                 <div className="flex flex-col items-center gap-3 border-t border-kta-border px-4 py-6 text-center">
                     <div role="alert" className="max-w-full text-sm">
                         <p className="font-semibold text-kta-red">추가 게시글을 불러오지 못했습니다.</p>
-                        <p className="mt-1 break-words text-kta-muted [overflow-wrap:anywhere]">{error}</p>
+                        <p className="mt-1 wrap-anywhere text-kta-muted">{error}</p>
                     </div>
                     <button type="button" onClick={onLoadMore}
                         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-kta-md border border-kta-border bg-kta-surface px-4 text-sm font-semibold text-kta-text hover:bg-kta-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kta-navy">
