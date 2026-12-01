@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { loadCurrentUser, signIn, signOut, signUp, updateMemberProfile } from "../services/auth";
+import { signIn, signOut, signUp } from "../services/auth";
+import { loadCurrentUser, updateMemberProfile } from "../services/profile";
 import type { CurrentUser, ProfileFormData } from "../types/user";
 
 const recoveryStorageKey = "taekwondo.passwordRecoveryUserId";
