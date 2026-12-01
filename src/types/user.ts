@@ -29,3 +29,5 @@ export type SignupFormData = {
 export type SignupResult = {
     needsEmailConfirmation: boolean;
 };
+
+export type SignupFormErrors = Partial<Record<keyof SignupFormData | "passwordConfirm", string>>;

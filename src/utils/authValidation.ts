@@ -1,4 +1,4 @@
-import type { ProfileFormData, SignupFormData } from "../types/user";
+import type { ProfileFormData, SignupFormData, SignupFormErrors } from "../types/user";
 
 export function getEmailError(email: string): string | undefined {
     if (!email.trim()) return "이메일을 입력해주세요.";
@@ -22,7 +22,7 @@ export function getProfileErrors(data: ProfileFormData) {
 }
 
 export function getSignupErrors(data: SignupFormData, passwordConfirm: string) {
-    const errors: Partial<Record<keyof SignupFormData | "passwordConfirm", string>> = { ...getProfileErrors(data) };
+    const errors: SignupFormErrors = { ...getProfileErrors(data) };
 
     const date = new Date(`${data.birthDate}T00:00:00`);
     const today = new Date();
