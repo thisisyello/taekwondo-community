@@ -49,7 +49,7 @@ export default function PostDetailPage({
                     {BOARD_LABELS[post.board]}
                 </p>
                 <div className="mt-2 flex items-start justify-between gap-3">
-                    <h1 className="min-w-0 flex-1 break-words text-2xl font-black leading-tight text-kta-text [overflow-wrap:anywhere]">
+                    <h1 className="min-w-0 flex-1 wrap-break-words text-2xl font-black leading-tight text-kta-text">
                         {post.title}
                     </h1>
                     {canManagePost && (
