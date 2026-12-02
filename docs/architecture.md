@@ -35,6 +35,7 @@
 - `services/profile`은 공개 프로필·본인 개인정보 조회와 수정 API를 담당합니다.
 - `AuthRouteBoundary`는 인증 대기·오류 상태, `RequireAuth`는 로그인 필수 화면, `GuestOnlyRoute`는 비회원용 화면 접근을 제어합니다.
 - 회원가입은 `SignupPage`가 화면을 조합하고 `useSignupForm`이 입력·검증·제출·결과 상태를 관리합니다.
+- 비밀번호 재설정은 `ResetPasswordPage`가 입력·완료·링크 오류 화면을 선택하고, `ResetPasswordForm`이 입력 UI와 표시 토글, `useResetPasswordForm`이 검증·변경 요청·로그아웃 재시도를 담당합니다.
 
 ### 게시판
 
