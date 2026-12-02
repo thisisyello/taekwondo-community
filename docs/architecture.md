@@ -41,6 +41,7 @@
 - 목록은 `BoardListContainer → useBoardPosts → services/board`로 조회하고 `BoardPage`와 `PostList`로 표시합니다.
 - 검색은 `SearchPage`가 조건을 관리하고 같은 목록 조회 훅을 사용합니다.
 - 상세는 `PostDetailContainer → usePostDetail → services/board`로 조회합니다. 댓글·공감 변경 응답은 컨테이너에서 상세 상태에 반영합니다.
+- `PostDetailPage`는 본문과 하위 영역을 조합하고, `usePostDetailActions`는 공감·삭제 요청의 진행·오류와 로그인/삭제 후 이동을 처리합니다. 관리 메뉴는 `PostActionsMenu`, 인증 상태별 댓글 작성과 목록은 `PostComments`로 구분합니다.
 - 작성·수정 컨테이너가 API와 `PostEditorPage`를 연결하고, 입력 UI는 `PostForm`을 사용합니다.
 - `usePostLikes`는 로그인한 사용자의 공감 상태 조회와 재시도를 담당합니다.
 - `CommentItem`은 댓글을 표시하고, 관리 메뉴와 수정 폼을 조합합니다. `useCommentItem`은 수정·삭제 요청과 메뉴·답글 전환을 담당합니다.
