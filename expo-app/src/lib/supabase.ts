@@ -13,7 +13,8 @@ export const supabase = url && key
         ...(Platform.OS !== 'web' ? { storage: AsyncStorage, lock: processLock } : {}),
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: Platform.OS === 'web',
+        // The callback route handles email tokens on both web and native.
+        detectSessionInUrl: false,
       },
     })
   : null;

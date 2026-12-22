@@ -2,6 +2,8 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+회원가입·이메일 인증 연결 설정은 [인증 설정 안내](docs/auth-setup.md)를 참고하세요.
+
 ## Get started
 
 1. Install dependencies

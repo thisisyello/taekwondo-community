@@ -19,6 +19,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="login" options={{ title: '로그인' }} />
           <Stack.Screen name="signup" options={{ title: '회원가입' }} />
+          <Stack.Screen name="auth/callback" options={{ title: '이메일 인증' }} />
         </Stack>
       </ThemeProvider>
     </AuthProvider>
