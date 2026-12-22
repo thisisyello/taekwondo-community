@@ -1,14 +1,26 @@
 import type { SignupErrors, SignupFormValues } from '../types/auth';
 
+export function getEmailError(email: string): string | undefined {
+  if (!email.trim()) return '이메일을 입력해주세요.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return '올바른 이메일 주소를 입력해주세요.';
+  }
+}
+
 export function getLoginErrors(email: string, password: string) {
   const errors: { email?: string; password?: string } = {};
-
-  if (!email.trim()) errors.email = '이메일을 입력해주세요.';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    errors.email = '올바른 이메일 주소를 입력해주세요.';
-  }
+  const emailError = getEmailError(email);
+  if (emailError) errors.email = emailError;
   if (!password.trim()) errors.password = '비밀번호를 입력해주세요.';
 
+  return errors;
+}
+
+export function getResetPasswordErrors(password: string, passwordConfirm: string) {
+  const errors: { password?: string; passwordConfirm?: string } = {};
+  if (!password.trim() || password.length < 8) errors.password = '비밀번호는 8자 이상 입력해주세요.';
+  if (!passwordConfirm) errors.passwordConfirm = '비밀번호 확인을 입력해주세요.';
+  else if (passwordConfirm !== password) errors.passwordConfirm = '비밀번호가 일치하지 않습니다.';
   return errors;
 }
 

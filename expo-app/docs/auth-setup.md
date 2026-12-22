@@ -32,7 +32,7 @@ SDK의 자동 URL 처리는 끄고, 콜백 화면이 토큰을 받아 `setSessio
 - 서버가 세션을 반환하면 인증 상태를 통해 홈으로 이동합니다.
 - 오류가 나면 입력을 유지하고 다시 시도할 수 있습니다. 빠른 연속 제출은 한 번만 처리합니다.
 - 인증 안내 화면만으로 실제 메일 도착이 보장되는 것은 아닙니다. 발송 실패 시 Auth 로그와 SMTP 설정·발송 제한을 확인합니다.
-- 비밀번호 재설정의 앱 이관은 아직 진행하지 않았습니다.
+- 비밀번호 재설정은 `/forgot-password`의 이메일 입력 화면과 `/reset-password`의 새 비밀번호 입력 화면만 준비되어 있습니다. 메일 발송·복구 인증·변경 API는 아직 연결하지 않았으며 두 실행 버튼은 비활성 상태입니다.
 
 공식 문서: [Supabase 가입](https://supabase.com/docs/reference/javascript/auth-signup),
 [모바일 딥링크](https://supabase.com/docs/guides/auth/native-mobile-deep-linking),

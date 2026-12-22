@@ -143,9 +143,11 @@ export default function LoginScreen() {
               <Text style={styles.loginButtonText}>{isAuthLoading ? '로그인 확인 중…' : isSubmitting ? '로그인 중…' : '로그인'}</Text>
             </Pressable>
             <View style={styles.links}>
-              <Pressable disabled accessibilityRole="button" accessibilityState={{ disabled: true }} style={styles.textButton}>
-                <Text style={styles.resetText}>비밀번호를 잊으셨나요?</Text>
-              </Pressable>
+              <Link href="/forgot-password" asChild>
+                <Pressable disabled={isBusy} accessibilityRole="link" accessibilityState={{ disabled: isBusy }} style={styles.textButton}>
+                  <Text style={styles.resetText}>비밀번호를 잊으셨나요?</Text>
+                </Pressable>
+              </Link>
               <View style={styles.signupRow}>
                 <Text style={styles.resetText}>계정이 없으신가요?</Text>
                 <Link href="/signup" asChild>
