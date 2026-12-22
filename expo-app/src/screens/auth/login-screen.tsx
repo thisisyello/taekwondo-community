@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { Redirect } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView,
@@ -15,16 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { useLoginForm } from '@/hooks/use-login-form';
-
-const colors = {
-  background: '#f6f7fb',
-  surface: '#ffffff',
-  text: '#111111',
-  muted: '#777777',
-  border: '#e5e5e5',
-  primary: '#070d61',
-  error: '#d32335',
-};
+import { AuthColors as colors } from '@/constants/auth-theme';
 
 export default function LoginScreen() {
   const { session, isLoading: isAuthLoading } = useAuthSession();
@@ -157,9 +148,11 @@ export default function LoginScreen() {
               </Pressable>
               <View style={styles.signupRow}>
                 <Text style={styles.resetText}>계정이 없으신가요?</Text>
-                <Pressable disabled accessibilityRole="button" accessibilityState={{ disabled: true }} style={styles.textButton}>
-                  <Text style={styles.signupText}>회원가입</Text>
-                </Pressable>
+                <Link href="/signup" asChild>
+                  <Pressable disabled={isBusy} accessibilityRole="link" accessibilityState={{ disabled: isBusy }} style={styles.textButton}>
+                    <Text style={styles.signupText}>회원가입</Text>
+                  </Pressable>
+                </Link>
               </View>
             </View>
           </View>
@@ -196,5 +189,5 @@ const styles = StyleSheet.create({
   textButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   resetText: { color: colors.muted, fontSize: 14, lineHeight: 22, flexShrink: 1 },
   signupRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 4 },
-  signupText: { color: colors.primary, fontSize: 14, lineHeight: 22, fontWeight: '600', opacity: 0.55 },
+  signupText: { color: colors.primary, fontSize: 14, lineHeight: 22, fontWeight: '600' },
 });
