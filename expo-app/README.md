@@ -4,6 +4,11 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 회원가입·이메일 인증 연결 설정은 [인증 설정 안내](docs/auth-setup.md)를 참고하세요.
 
+## 메인 화면 이전 상태
+
+`/`는 비로그인 사용자도 볼 수 있는 소통 게시판입니다. 현재는 `src/data/sample-posts.ts`의 샘플 15개로 필터·정렬과 5개씩 추가 표시를 확인하며, 게시글 DB 조회·저장은 연결하지 않았습니다.
+상·하단바와 글쓰기 버튼 배치를 옮겼으며, 상세·검색·글쓰기 및 탐색·MY 태권도·채팅 연결은 다음 단계입니다. 내정보는 기존 로그인·로그아웃을 이용하는 임시 메뉴입니다.
+
 ## Get started
 
 1. Install dependencies

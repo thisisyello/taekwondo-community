@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { AuthColors } from '@/constants/auth-theme';
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { signOut } from '@/services/auth';
 
-export default function SessionStatus() {
+export default function SessionStatus({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { session, isLoading } = useAuthSession();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,11 +34,11 @@ export default function SessionStatus() {
   };
 
   if (isLoading) return <ActivityIndicator accessibilityLabel="로그인 정보 확인 중" />;
-  if (!session) return <Link href="/login" style={styles.action}><ThemedText type="linkPrimary">로그인</ThemedText></Link>;
+  if (!session) return <Link href="/login" onPress={onNavigate} style={styles.action}><ThemedText type="linkPrimary">로그인</ThemedText></Link>;
 
   return (
     <View style={styles.container}>
-      <ThemedText type="small" numberOfLines={1}>{session.user.email}</ThemedText>
+      <ThemedText type="small" numberOfLines={1} style={styles.email}>{session.user.email}</ThemedText>
       {error && <Text role="alert" style={styles.error}>{error}</Text>}
       <Pressable accessibilityRole="button" disabled={isLoggingOut} onPress={() => void logout()} style={styles.action}>
         <ThemedText type="linkPrimary">{isLoggingOut ? '로그아웃 중…' : '로그아웃'}</ThemedText>
@@ -50,4 +51,5 @@ const styles = StyleSheet.create({
   container: { width: '100%', alignItems: 'center', gap: 4 },
   action: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 8 },
   error: { color: '#d32335', fontSize: 14, lineHeight: 20 },
+  email: { color: AuthColors.text },
 });
