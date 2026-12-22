@@ -9,9 +9,9 @@ import { useSignupForm } from '@/hooks/use-signup-form';
 import type { SignupField } from '@/types/auth';
 
 export default function SignupScreen() {
-  const { session, isLoading } = useAuthSession();
-  const { values, errors, changeField, touchField, submit, isSubmitting, submitError, confirmationEmail } = useSignupForm(isLoading);
-  const isBusy = isLoading || isSubmitting;
+  const { session, isLoading, isRecovering, recoveryUserId } = useAuthSession();
+  const { values, errors, changeField, touchField, submit, isSubmitting, submitError, confirmationEmail } = useSignupForm(isLoading || isRecovering);
+  const isBusy = isLoading || isSubmitting || isRecovering;
   const fieldProps = (field: SignupField) => ({
     id: `signup-${field}`,
     value: values[field],
@@ -21,7 +21,7 @@ export default function SignupScreen() {
     onBlur: () => touchField(field),
   });
 
-  if (!isLoading && session) return <Redirect href="/" />;
+  if (!isLoading && session && !isRecovering) return <Redirect href={recoveryUserId ? '/reset-password' : '/'} />;
 
   if (confirmationEmail) {
     return (

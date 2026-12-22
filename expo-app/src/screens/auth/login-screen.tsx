@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { Link, Redirect } from 'expo-router';
+import { Link, Redirect, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView,
@@ -18,17 +18,20 @@ import { useLoginForm } from '@/hooks/use-login-form';
 import { AuthColors as colors } from '@/constants/auth-theme';
 
 export default function LoginScreen() {
-  const { session, isLoading: isAuthLoading } = useAuthSession();
+  const { session, isLoading: isAuthLoading, isRecovering, recoveryUserId } = useAuthSession();
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
+  const noticeMessage = notice === 'reset-email-sent' ? '비밀번호 재설정 메일을 보냈습니다. 메일함과 스팸함을 확인해주세요.'
+    : notice === 'password-reset-complete' ? '비밀번호가 변경되었습니다. 새 비밀번호로 로그인해주세요.' : null;
   const {
     email, password, changeEmail, changePassword, touchField,
     emailError, passwordError, isSubmitting, submitError, submit,
-  } = useLoginForm(isAuthLoading);
+  } = useLoginForm(isAuthLoading || isRecovering);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
-  const isBusy = isAuthLoading || isSubmitting;
+  const isBusy = isAuthLoading || isSubmitting || isRecovering;
 
-  if (!isAuthLoading && session) return <Redirect href="/" />;
+  if (!isAuthLoading && session && !isRecovering) return <Redirect href={recoveryUserId ? '/reset-password' : '/'} />;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -43,6 +46,7 @@ export default function LoginScreen() {
             <View style={styles.heading}>
               <Text style={styles.brand}>태권도 커뮤니티</Text>
               <Text role="heading" aria-level={1} style={styles.title}>로그인</Text>
+              {noticeMessage && <Text role="status" style={styles.notice}>{noticeMessage}</Text>}
             </View>
 
             <View style={styles.fields}>
@@ -172,6 +176,7 @@ const styles = StyleSheet.create({
   heading: { marginBottom: 32, gap: 12 },
   brand: { fontSize: 26, lineHeight: 36, fontWeight: '800', color: colors.primary, flexShrink: 1 },
   title: { fontSize: 20, lineHeight: 28, fontWeight: '600', color: colors.text },
+  notice: { fontSize: 14, lineHeight: 22, color: colors.primary },
   fields: { gap: 20 },
   field: { gap: 8 },
   label: { color: colors.text, fontSize: 14, lineHeight: 20, fontWeight: '600' },
