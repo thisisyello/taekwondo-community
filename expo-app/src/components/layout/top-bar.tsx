@@ -3,14 +3,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AuthColors as colors } from '@/constants/auth-theme';
 
-export default function TopBar() {
+type TopBarProps = { title?: string; showSearchButton?: boolean; onBack?: () => void };
+
+export default function TopBar({ title = '태권도 커뮤니티', showSearchButton = true, onBack }: TopBarProps) {
   return (
     <View style={styles.bar}>
       <View style={styles.content}>
-        <Text role="heading" aria-level={1} numberOfLines={1} style={styles.title}>태권도 커뮤니티</Text>
-        <Pressable disabled accessibilityRole="button" accessibilityLabel="검색 (이전 예정)" accessibilityState={{ disabled: true }} style={styles.search}>
+        {onBack && <Pressable accessibilityRole="button" accessibilityLabel="뒤로가기" onPress={onBack} style={styles.search}>
+          <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={23} tintColor={colors.primary} />
+        </Pressable>}
+        <Text role="heading" aria-level={1} numberOfLines={1} style={styles.title}>{title}</Text>
+        {showSearchButton && <Pressable disabled accessibilityRole="button" accessibilityLabel="검색 (이전 예정)" accessibilityState={{ disabled: true }} style={styles.search}>
           <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={23} tintColor={colors.muted} />
-        </Pressable>
+        </Pressable>}
       </View>
     </View>
   );

@@ -15,10 +15,14 @@ export type PostRow = {
 
 export type PostLikeState = { post_id: string; like_count: number; is_liked: boolean };
 
+export function isPostId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
 export function parsePostLikeState(value: unknown): PostLikeState {
   if (typeof value !== 'object' || value === null ||
     !('post_id' in value) || typeof value.post_id !== 'string' ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.post_id) ||
+    !isPostId(value.post_id) ||
     !('like_count' in value) || typeof value.like_count !== 'number' || !Number.isSafeInteger(value.like_count) || value.like_count < 0 ||
     !('is_liked' in value) || typeof value.is_liked !== 'boolean') {
     throw new Error('공감 응답을 확인하지 못했습니다.');

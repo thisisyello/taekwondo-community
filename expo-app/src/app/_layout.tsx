@@ -17,6 +17,7 @@ export default function RootLayout() {
         <AnimatedSplashOverlay />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="posts/[id]" options={{ title: '게시글' }} />
           <Stack.Screen name="login" options={{ title: '로그인' }} />
           <Stack.Screen name="signup" options={{ title: '회원가입' }} />
           <Stack.Screen name="forgot-password" options={{ title: '비밀번호 재설정' }} />

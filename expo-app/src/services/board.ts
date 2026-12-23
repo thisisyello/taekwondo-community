@@ -1,10 +1,18 @@
 import { getPublicSupabase } from '@/lib/supabase';
-import type { BoardPostsPage, BoardQueryFilters } from '@/types/board';
-import { mapPost, parsePostLikeState, type PostRow } from '@/utils/board-data';
+import type { BoardPostsPage, BoardQueryFilters, Post } from '@/types/board';
+import { isPostId, mapPost, parsePostLikeState, type PostLikeState, type PostRow } from '@/utils/board-data';
 import { getBoardPageInfo, POSTS_PER_PAGE } from '@/utils/post-list';
 
 // Computed-field sorting needs the full posts row, just as in the existing web app.
 const postSelect = '*,author:profiles!posts_author_id_fkey(id,nickname),comments(count)';
+
+async function getLikeStates(ids: string[], signal: AbortSignal) {
+  if (!ids.length) return new Map<string, PostLikeState>();
+  const { data, error } = await getPublicSupabase().rpc('get_post_like_states', { p_post_ids: ids }).abortSignal(signal);
+  if (error) throw new Error('공감 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+  if (!Array.isArray(data)) throw new Error('공감 응답을 확인하지 못했습니다.');
+  return new Map(data.map(parsePostLikeState).map((state) => [state.post_id, state]));
+}
 
 export async function getBoardPostsPage(signal: AbortSignal, { board = 'all', sort = 'latest' }: BoardQueryFilters = {}, offset = 0): Promise<BoardPostsPage> {
   if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('유효하지 않은 게시글 페이지입니다.');
@@ -20,9 +28,16 @@ export async function getBoardPostsPage(signal: AbortSignal, { board = 'all', so
   const pageInfo = getBoardPageInfo(offset, data.length, count);
   if (!data.length) return { ...pageInfo, posts: [] };
 
-  const { data: likeData, error: likeError } = await client.rpc('get_post_like_states', { p_post_ids: data.map((row) => row.id) }).abortSignal(signal);
-  if (likeError) throw new Error('공감 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
-  if (!Array.isArray(likeData)) throw new Error('공감 응답을 확인하지 못했습니다.');
-  const likes = new Map(likeData.map(parsePostLikeState).map((state) => [state.post_id, state]));
+  const likes = await getLikeStates(data.map((row) => row.id), signal);
   return { ...pageInfo, posts: data.map((row) => mapPost(row, likes.get(row.id))) };
+}
+
+export async function getPostDetail(postId: string, signal: AbortSignal): Promise<Post | null> {
+  if (!isPostId(postId)) return null;
+  const { data, error } = await getPublicSupabase().from('posts').select(postSelect)
+    .eq('id', postId).abortSignal(signal).maybeSingle<PostRow>();
+  if (error) throw new Error('게시글을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+  if (!data) return null;
+  const likes = await getLikeStates([data.id], signal);
+  return mapPost(data, likes.get(data.id));
 }

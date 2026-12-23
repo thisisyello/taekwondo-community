@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { samplePosts } from '../src/data/sample-posts.ts';
-import { mapPost, parsePostLikeState } from '../src/utils/board-data.ts';
+import { isPostId, mapPost, parsePostLikeState } from '../src/utils/board-data.ts';
 import { getBoardPageInfo, mergeBoardPostsPages } from '../src/utils/post-list.ts';
 
 const id = '00000000-0000-0000-0000-000000000001';
@@ -11,6 +11,22 @@ const row = {
   view_count: 23, created_at: '2026-12-23T00:00:00Z', updated_at: '2026-12-23T01:00:00Z',
   author: { id, nickname: 'DB author' }, comments: [{ count: 7 }],
 };
+
+test('detail IDs accept UUIDs and reject sample IDs, partial and malformed paths', () => {
+  assert.equal(isPostId(id), true);
+  assert.equal(isPostId('ABCDEF00-0000-0000-0000-000000000001'), true);
+  for (const value of ['', '1', 'sample-1', 'invalid', `${id}/extra`, `${id} `, id.replaceAll('-', '')]) {
+    assert.equal(isPostId(value), false);
+  }
+});
+
+test('detail mapping preserves complete titles, body line breaks and edited dates', () => {
+  const title = '긴 게시글 제목 '.repeat(20), content = '첫 번째 줄\n\n두 번째 줄\n' + '본문'.repeat(200);
+  const post = mapPost({ ...row, title, content });
+  assert.equal(post.title, title);
+  assert.equal(post.content, content);
+  assert.notEqual(post.createdAt, post.updatedAt);
+});
 
 test('database posts map author, dates, views, comments and aggregate likes without sample values', () => {
   const likes = parsePostLikeState({ post_id: id, like_count: 9, is_liked: false });
