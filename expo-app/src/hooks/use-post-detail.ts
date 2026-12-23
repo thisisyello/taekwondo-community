@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { getPostDetail } from '@/services/board';
+import { recordPostViewCount, usePostViewCounts } from '@/hooks/use-post-view-counts';
+import { getPostDetail, incrementPostViewCount } from '@/services/board';
 import type { Post } from '@/types/board';
 
 type Result = { request: { postId: string | null; attempt: number }; post: Post | null; error: string | null };
@@ -9,6 +10,8 @@ export function usePostDetail(postId: string | null) {
   const [attempt, setAttempt] = useState(0);
   const request = useMemo(() => ({ postId, attempt }), [postId, attempt]);
   const [result, setResult] = useState<Result | null>(null);
+  const viewedIds = useRef(new Set<string>());
+  const viewCounts = usePostViewCounts();
 
   useEffect(() => {
     if (!request.postId) return;
@@ -22,8 +25,22 @@ export function usePostDetail(postId: string | null) {
   }, [request]);
 
   const current = result?.request === request ? result : null;
+  const loadedPostId = current?.post?.id;
+
+  useEffect(() => {
+    if (!loadedPostId || viewedIds.current.has(loadedPostId)) return;
+    viewedIds.current.add(loadedPostId);
+    // Let a completed write update the list even if the detail screen has closed.
+    void incrementPostViewCount(loadedPostId).then((count) => {
+      if (count !== null) recordPostViewCount(loadedPostId, count);
+    }).catch(() => {
+      // Counting is best-effort; preserve the readable post and its stored count.
+    });
+  }, [loadedPostId]);
+
   return {
-    post: current?.post ?? null, error: current?.error ?? null,
+    post: current?.post ? { ...current.post, viewCount: Math.max(current.post.viewCount, viewCounts.get(current.post.id) ?? 0) } : null,
+    error: current?.error ?? null,
     isLoading: postId !== null && current === null, retry: () => setAttempt((value) => value + 1),
   };
 }

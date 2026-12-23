@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getBoardPostsPage } from '@/services/board';
+import { usePostViewCounts } from '@/hooks/use-post-view-counts';
 import type { BoardPostsPage, BoardQueryFilters } from '@/types/board';
 import { mergeBoardPostsPages } from '@/utils/post-list';
 
@@ -13,6 +14,7 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
   const request = useMemo(() => ({ board, sort, attempt }), [board, sort, attempt]);
   const [result, setResult] = useState<PageResult | null>(null);
   const sessionRef = useRef<PageSession | null>(null);
+  const viewCounts = usePostViewCounts();
 
   const fetchPage = useCallback(async (session: PageSession, append: boolean) => {
     try {
@@ -62,7 +64,11 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
   // Hide the previous filter's results immediately, before effect cleanup runs.
   const current = result?.request === request ? result : null;
   return {
-    data: current?.data ?? null, isLoading: current === null, error: current?.error ?? null,
+    data: current?.data ? {
+      ...current.data,
+      posts: current.data.posts.map((post) => ({ ...post, viewCount: Math.max(post.viewCount, viewCounts.get(post.id) ?? 0) })),
+    } : null,
+    isLoading: current === null, error: current?.error ?? null,
     isLoadingMore: current?.isLoadingMore ?? false, loadMoreError: current?.loadMoreError ?? null,
     hasMore: current?.data?.hasMore ?? false, loadMore, retry: () => setAttempt((value) => value + 1),
   };

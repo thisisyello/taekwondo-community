@@ -1,6 +1,6 @@
 import { getPublicSupabase } from '@/lib/supabase';
 import type { BoardPostsPage, BoardQueryFilters, Post } from '@/types/board';
-import { isPostId, mapPost, parsePostLikeState, type PostLikeState, type PostRow } from '@/utils/board-data';
+import { isPostId, mapPost, parsePostLikeState, parsePostViewCount, type PostLikeState, type PostRow } from '@/utils/board-data';
 import { getBoardPageInfo, POSTS_PER_PAGE } from '@/utils/post-list';
 
 // Computed-field sorting needs the full posts row, just as in the existing web app.
@@ -40,4 +40,12 @@ export async function getPostDetail(postId: string, signal: AbortSignal): Promis
   if (!data) return null;
   const likes = await getLikeStates([data.id], signal);
   return mapPost(data, likes.get(data.id));
+}
+
+export async function incrementPostViewCount(postId: string): Promise<number | null> {
+  if (!isPostId(postId)) throw new Error('유효하지 않은 게시글입니다.');
+  // Retrying this non-idempotent RPC after a lost response could count a visit twice.
+  const { data, error } = await getPublicSupabase().rpc('increment_post_view_count', { p_post_id: postId }).retry(false);
+  if (error) throw new Error('조회수를 갱신하지 못했습니다.');
+  return parsePostViewCount(data);
 }

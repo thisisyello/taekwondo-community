@@ -19,6 +19,14 @@ export function isPostId(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
+export function parsePostViewCount(value: unknown): number | null {
+  if (value === null) return null;
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+    throw new Error('조회수 응답을 확인하지 못했습니다.');
+  }
+  return value;
+}
+
 export function parsePostLikeState(value: unknown): PostLikeState {
   if (typeof value !== 'object' || value === null ||
     !('post_id' in value) || typeof value.post_id !== 'string' ||

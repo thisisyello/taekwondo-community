@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { samplePosts } from '../src/data/sample-posts.ts';
-import { isPostId, mapPost, parsePostLikeState } from '../src/utils/board-data.ts';
+import { isPostId, mapPost, parsePostLikeState, parsePostViewCount } from '../src/utils/board-data.ts';
 import { getBoardPageInfo, mergeBoardPostsPages } from '../src/utils/post-list.ts';
 
 const id = '00000000-0000-0000-0000-000000000001';
@@ -11,6 +11,15 @@ const row = {
   view_count: 23, created_at: '2026-12-23T00:00:00Z', updated_at: '2026-12-23T01:00:00Z',
   author: { id, nickname: 'DB author' }, comments: [{ count: 7 }],
 };
+
+test('view RPC accepts nonnegative integer counts and a deleted-row null result', () => {
+  assert.equal(parsePostViewCount(0), 0);
+  assert.equal(parsePostViewCount(24), 24);
+  assert.equal(parsePostViewCount(null), null);
+  for (const value of [undefined, '24', -1, 1.5, NaN, Infinity, {}, [], Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => parsePostViewCount(value), /조회수 응답/);
+  }
+});
 
 test('detail IDs accept UUIDs and reject sample IDs, partial and malformed paths', () => {
   assert.equal(isPostId(id), true);
