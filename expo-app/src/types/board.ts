@@ -35,3 +35,12 @@ export type Post = {
   likeCount: number;
   isLiked: boolean;
 };
+
+export type BoardQueryFilters = { board?: BoardFilterType; sort?: PostSortType };
+
+export type BoardPostsPage = {
+  posts: Post[];
+  totalCount: number | null;
+  nextOffset: number;
+  hasMore: boolean;
+};
