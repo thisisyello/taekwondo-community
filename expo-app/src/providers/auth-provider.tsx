@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 
 import { AuthSessionContext } from '@/hooks/use-auth-session';
+import { postLikeStore } from '@/hooks/use-post-likes';
 import { supabase } from '@/lib/supabase';
 import { readRecoveryUserId, writeRecoveryUserId } from '@/lib/recovery-storage';
 import { completeRecoveryCallback } from '@/services/auth';
@@ -25,6 +26,7 @@ export default function AuthProvider({ children }: PropsWithChildren) {
       const requestVersion = ++version;
       const previousSession = currentSession.current;
       currentSession.current = session;
+      postLikeStore.setViewer(session?.user.id ?? null);
       if (event === 'INITIAL_SESSION') {
         void readRecoveryUserId().then((savedId) => {
           if (!active || requestVersion !== version) return;

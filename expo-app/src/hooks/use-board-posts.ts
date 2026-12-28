@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getBoardPostsPage } from '@/services/board';
 import { usePostViewCounts } from '@/hooks/use-post-view-counts';
+import { usePostLikes } from '@/hooks/use-post-likes';
 import type { BoardPostsPage, BoardQueryFilters } from '@/types/board';
 import { mergeBoardPostsPages } from '@/utils/post-list';
 
@@ -63,10 +64,14 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
 
   // Hide the previous filter's results immediately, before effect cleanup runs.
   const current = result?.request === request ? result : null;
+  const likes = usePostLikes(current?.data?.posts.map((post) => post.id) ?? []);
   return {
     data: current?.data ? {
       ...current.data,
-      posts: current.data.posts.map((post) => ({ ...post, viewCount: Math.max(post.viewCount, viewCounts.get(post.id) ?? 0) })),
+      posts: current.data.posts.map((post) => {
+        const like = likes.states.get(post.id);
+        return { ...post, viewCount: Math.max(post.viewCount, viewCounts.get(post.id) ?? 0), likeCount: like?.like_count ?? post.likeCount, isLiked: like?.is_liked ?? false };
+      }),
     } : null,
     isLoading: current === null, error: current?.error ?? null,
     isLoadingMore: current?.isLoadingMore ?? false, loadMoreError: current?.loadMoreError ?? null,

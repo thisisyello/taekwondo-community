@@ -25,7 +25,7 @@ export default function PostItem({ post }: { post: Post }) {
               <Text style={styles.count}>댓글 {post.commentCount}</Text>
             </View>
             <View style={styles.stat}>
-              <SymbolView name={{ ios: post.isLiked ? 'heart.fill' : 'heart', android: 'favorite', web: 'favorite' }} size={15} tintColor={colors.error} />
+              <SymbolView name={{ ios: post.isLiked ? 'heart.fill' : 'heart', android: post.isLiked ? 'favorite' : 'favorite_border', web: post.isLiked ? 'favorite' : 'favorite_border' }} size={15} tintColor={colors.error} />
               <Text style={[styles.count, styles.like]}>공감 {post.likeCount}</Text>
             </View>
           </View>

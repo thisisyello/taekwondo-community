@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
-import { Link, Redirect, useLocalSearchParams } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
+import { Link, Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -16,10 +16,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { useLoginForm } from '@/hooks/use-login-form';
 import { AuthColors as colors } from '@/constants/auth-theme';
+import { isPostId } from '@/utils/board-data';
 
 export default function LoginScreen() {
   const { session, isLoading: isAuthLoading, isRecovering, recoveryUserId } = useAuthSession();
-  const { notice } = useLocalSearchParams<{ notice?: string }>();
+  const { notice, postId } = useLocalSearchParams<{ notice?: string; postId?: string | string[] }>();
   const noticeMessage = notice === 'reset-email-sent' ? '비밀번호 재설정 메일을 보냈습니다. 메일함과 스팸함을 확인해주세요.'
     : notice === 'password-reset-complete' ? '비밀번호가 변경되었습니다. 새 비밀번호로 로그인해주세요.' : null;
   const {
@@ -31,7 +32,11 @@ export default function LoginScreen() {
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
   const isBusy = isAuthLoading || isSubmitting || isRecovering;
 
-  if (!isAuthLoading && session && !isRecovering) return <Redirect href={recoveryUserId ? '/reset-password' : '/'} />;
+  if (!isAuthLoading && session && !isRecovering) {
+    if (recoveryUserId) return <Redirect href="/reset-password" />;
+    if (typeof postId === 'string' && isPostId(postId)) return <ReturnToPost postId={postId} />;
+    return <Redirect href="/" />;
+  }
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -166,6 +171,12 @@ export default function LoginScreen() {
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+function ReturnToPost({ postId }: { postId: string }) {
+  const router = useRouter();
+  useEffect(() => { router.dismissTo({ pathname: '/posts/[id]', params: { id: postId } }); }, [postId, router]);
+  return null;
 }
 
 const styles = StyleSheet.create({

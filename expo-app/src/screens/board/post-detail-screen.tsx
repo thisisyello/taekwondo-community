@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BoardError from '@/components/board/board-error';
 import PostDetailLoading from '@/components/board/post-detail-loading';
+import PostLikeButton from '@/components/board/post-like-button';
 import TopBar from '@/components/layout/top-bar';
 import { AuthColors as colors } from '@/constants/auth-theme';
 import { usePostDetail } from '@/hooks/use-post-detail';
@@ -41,14 +42,12 @@ export default function PostDetailScreen() {
             </View>
             <Text style={styles.body} selectable>{post.content}</Text>
             <View style={styles.stats}>
-              <View style={styles.stat}>
-                <SymbolView name={{ ios: 'heart', android: 'favorite', web: 'favorite' }} size={18} tintColor={colors.error} />
-                <Text style={styles.like}>공감 {post.likeCount}</Text>
-              </View>
+              <PostLikeButton key={post.id} post={post}>
               <View style={styles.stat}>
                 <SymbolView name={{ ios: 'eye', android: 'visibility', web: 'visibility' }} size={18} tintColor={colors.primary} />
                 <Text style={styles.count}>조회 {post.viewCount}</Text>
               </View>
+              </PostLikeButton>
             </View>
           </View>
         )}
@@ -68,9 +67,8 @@ const styles = StyleSheet.create({
   author: { color: colors.muted, fontSize: 13, lineHeight: 22, flexShrink: 1 },
   date: { color: colors.muted, fontSize: 13, lineHeight: 22 },
   body: { color: colors.text, fontSize: 16, lineHeight: 30, marginTop: 28 },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginTop: 32, paddingTop: 20, borderTopWidth: 1, borderTopColor: colors.border },
+  stats: { marginTop: 32, paddingTop: 20, borderTopWidth: 1, borderTopColor: colors.border },
   stat: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  like: { fontSize: 14, lineHeight: 22, fontWeight: '600', color: colors.error },
   count: { fontSize: 14, lineHeight: 22, fontWeight: '600', color: colors.primary },
   missing: { padding: 24, paddingVertical: 56, gap: 12, alignItems: 'center' },
   missingTitle: { fontSize: 18, lineHeight: 28, fontWeight: '700', color: colors.text, textAlign: 'center' },
