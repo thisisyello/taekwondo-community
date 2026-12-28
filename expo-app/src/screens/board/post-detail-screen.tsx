@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BoardError from '@/components/board/board-error';
 import PostDetailLoading from '@/components/board/post-detail-loading';
 import PostLikeButton from '@/components/board/post-like-button';
+import PostComments from '@/components/board/post-comments';
 import TopBar from '@/components/layout/top-bar';
 import { AuthColors as colors } from '@/constants/auth-theme';
 import { usePostDetail } from '@/hooks/use-post-detail';
@@ -23,35 +24,39 @@ export default function PostDetailScreen() {
   return (
     <SafeAreaView style={styles.screen} testID="post-detail-screen">
       <TopBar title="게시글" showSearchButton={false} onBack={goBack} />
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {isLoading ? <PostDetailLoading /> : error ? <BoardError message={error} onRetry={retry} /> : !post ? (
-          <View style={styles.missing}>
-            <Text role="heading" aria-level={2} style={styles.missingTitle}>게시글을 찾을 수 없습니다.</Text>
-            <Text style={styles.missingText}>삭제되었거나 존재하지 않는 게시글입니다.</Text>
-            <Pressable accessibilityRole="button" onPress={() => router.dismissTo('/')} style={styles.returnButton}>
-              <Text style={styles.returnLabel}>목록으로</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={styles.article} testID="post-detail-content">
-            <Text style={styles.board}>{BOARD_LABELS[post.board]}</Text>
-            <Text role="heading" aria-level={2} style={styles.title} selectable>{post.title}</Text>
-            <View style={styles.metadata}>
-              <Text style={styles.author}>{post.author.nickname}</Text>
-              <Text style={styles.date}>{formatDate(post.createdAt)}{post.createdAt !== post.updatedAt ? ' (수정됨)' : ''}</Text>
-            </View>
-            <Text style={styles.body} selectable>{post.content}</Text>
-            <View style={styles.stats}>
-              <PostLikeButton key={post.id} post={post}>
-              <View style={styles.stat}>
-                <SymbolView name={{ ios: 'eye', android: 'visibility', web: 'visibility' }} size={18} tintColor={colors.primary} />
-                <Text style={styles.count}>조회 {post.viewCount}</Text>
+      <KeyboardAvoidingView style={styles.scroll} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}>
+        {isLoading || error || !post ? (
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+            {isLoading ? <PostDetailLoading /> : error ? <BoardError message={error} onRetry={retry} /> : (
+              <View style={styles.missing}>
+                <Text role="heading" aria-level={2} style={styles.missingTitle}>게시글을 찾을 수 없습니다.</Text>
+                <Text style={styles.missingText}>삭제되었거나 존재하지 않는 게시글입니다.</Text>
+                <Pressable accessibilityRole="button" onPress={() => router.dismissTo('/')} style={styles.returnButton}>
+                  <Text style={styles.returnLabel}>목록으로</Text>
+                </Pressable>
               </View>
-              </PostLikeButton>
+            )}
+          </ScrollView>
+        ) : <PostComments key={post.id} postId={post.id} initialCount={post.commentCount}>
+            <View style={styles.article} testID="post-detail-content">
+              <Text style={styles.board}>{BOARD_LABELS[post.board]}</Text>
+              <Text role="heading" aria-level={2} style={styles.title} selectable>{post.title}</Text>
+              <View style={styles.metadata}>
+                <Text style={styles.author}>{post.author.nickname}</Text>
+                <Text style={styles.date}>{formatDate(post.createdAt)}{post.createdAt !== post.updatedAt ? ' (수정됨)' : ''}</Text>
+              </View>
+              <Text style={styles.body} selectable>{post.content}</Text>
+              <View style={styles.stats}>
+                <PostLikeButton key={post.id} post={post}>
+                  <View style={styles.stat}>
+                    <SymbolView name={{ ios: 'eye', android: 'visibility', web: 'visibility' }} size={18} tintColor={colors.primary} />
+                    <Text style={styles.count}>조회 {post.viewCount}</Text>
+                  </View>
+                </PostLikeButton>
+              </View>
             </View>
-          </View>
-        )}
-      </ScrollView>
+          </PostComments>}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

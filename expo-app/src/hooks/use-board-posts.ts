@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getBoardPostsPage } from '@/services/board';
 import { usePostViewCounts } from '@/hooks/use-post-view-counts';
 import { usePostLikes } from '@/hooks/use-post-likes';
+import { commentCountStore, useCommentCounts } from '@/hooks/use-comment-counts';
 import type { BoardPostsPage, BoardQueryFilters } from '@/types/board';
 import { mergeBoardPostsPages } from '@/utils/post-list';
 
@@ -16,11 +17,14 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
   const [result, setResult] = useState<PageResult | null>(null);
   const sessionRef = useRef<PageSession | null>(null);
   const viewCounts = usePostViewCounts();
+  const commentCounts = useCommentCounts();
 
   const fetchPage = useCallback(async (session: PageSession, append: boolean) => {
+    const countRead = commentCountStore.beginRead();
     try {
       const page = await getBoardPostsPage(session.controller.signal, session.request, session.nextOffset);
       if (session.controller.signal.aborted || sessionRef.current !== session) return;
+      commentCountStore.applyRead(countRead, page.posts.map((post) => [post.id, post.commentCount]));
       session.nextOffset = page.nextOffset;
       session.hasMore = page.hasMore;
       setResult((previous) => {
@@ -70,7 +74,7 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
       ...current.data,
       posts: current.data.posts.map((post) => {
         const like = likes.states.get(post.id);
-        return { ...post, viewCount: Math.max(post.viewCount, viewCounts.get(post.id) ?? 0), likeCount: like?.like_count ?? post.likeCount, isLiked: like?.is_liked ?? false };
+        return { ...post, viewCount: Math.max(post.viewCount, viewCounts.get(post.id) ?? 0), commentCount: commentCounts.get(post.id) ?? post.commentCount, likeCount: like?.like_count ?? post.likeCount, isLiked: like?.is_liked ?? false };
       }),
     } : null,
     isLoading: current === null, error: current?.error ?? null,

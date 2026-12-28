@@ -44,3 +44,13 @@ export type BoardPostsPage = {
   nextOffset: number;
   hasMore: boolean;
 };
+
+export type Comment = {
+  id: string;
+  postId: string;
+  parentId: string | null;
+  content: string;
+  author: { id: string | null; nickname: string };
+  createdAt: string;
+  updatedAt: string;
+};
