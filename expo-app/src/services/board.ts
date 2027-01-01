@@ -41,11 +41,14 @@ export async function setPostLike(postId: string, liked: boolean, viewerId: stri
   return state;
 }
 
-export async function getBoardPostsPage(signal: AbortSignal, { board = 'all', sort = 'latest' }: BoardQueryFilters = {}, offset = 0): Promise<BoardPostsPage> {
+export async function getBoardPostsPage(signal: AbortSignal, { board = 'all', sort = 'latest', keyword = '', target = 'all' }: BoardQueryFilters = {}, offset = 0): Promise<BoardPostsPage> {
   if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('유효하지 않은 게시글 페이지입니다.');
   const client = getPublicSupabase();
-  let request = client.from('posts').select(postSelect, { count: 'exact' });
-  if (board !== 'all') request = request.eq('board', board);
+  const searchKeyword = keyword.trim();
+  let request = searchKeyword
+    ? client.rpc('search_board_posts', { p_board: board, p_target: target, p_keyword: searchKeyword }, { count: 'exact' }).select(postSelect)
+    : client.from('posts').select(postSelect, { count: 'exact' });
+  if (!searchKeyword && board !== 'all') request = request.eq('board', board);
   if (sort === 'mostCommented') request = request.order('comment_count', { ascending: false });
   const ascending = sort === 'oldest';
   const { data, count, error } = await request.order('created_at', { ascending }).order('id', { ascending })

@@ -1,6 +1,14 @@
 export type BoardType = 'free' | 'parent' | 'coach' | 'student' | 'question';
 export type BoardFilterType = BoardType | 'all';
 export type PostSortType = 'latest' | 'oldest' | 'mostCommented';
+export type SearchTarget = 'all' | 'title' | 'content' | 'author';
+
+export const SEARCH_TARGET_OPTIONS: { type: SearchTarget; label: string }[] = [
+  { type: 'all', label: '전체' },
+  { type: 'title', label: '제목' },
+  { type: 'content', label: '내용' },
+  { type: 'author', label: '작성자' },
+];
 
 export const BOARD_LABELS: Record<BoardType, string> = {
   free: '자유게시판', parent: '학부모게시판', coach: '지도진게시판',
@@ -36,7 +44,7 @@ export type Post = {
   isLiked: boolean;
 };
 
-export type BoardQueryFilters = { board?: BoardFilterType; sort?: PostSortType };
+export type BoardQueryFilters = { board?: BoardFilterType; sort?: PostSortType; keyword?: string; target?: SearchTarget };
 export type PostFormData = { title: string; content: string; board: BoardType };
 
 export type BoardPostsPage = {

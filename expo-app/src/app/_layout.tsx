@@ -17,6 +17,7 @@ export default function RootLayout() {
         <AnimatedSplashOverlay />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="search" options={{ title: '검색' }} />
           <Stack.Screen name="posts/[id]" options={{ title: '게시글' }} />
           <Stack.Screen name="posts/new" options={{ title: '글쓰기' }} />
           <Stack.Screen name="posts/[id]/edit" options={{ title: '게시글 수정' }} />

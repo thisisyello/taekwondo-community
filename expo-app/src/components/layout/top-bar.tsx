@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -13,9 +14,9 @@ export default function TopBar({ title = '태권도 커뮤니티', showSearchBut
           <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={23} tintColor={colors.primary} />
         </Pressable>}
         <Text role="heading" aria-level={1} numberOfLines={1} style={styles.title}>{title}</Text>
-        {showSearchButton && <Pressable disabled accessibilityRole="button" accessibilityLabel="검색 (이전 예정)" accessibilityState={{ disabled: true }} style={styles.search}>
+        {showSearchButton && <Link href="/search" asChild><Pressable accessibilityRole="link" accessibilityLabel="검색" style={styles.search}>
           <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={23} tintColor={colors.muted} />
-        </Pressable>}
+        </Pressable></Link>}
       </View>
     </View>
   );

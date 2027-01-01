@@ -8,15 +8,16 @@ import { usePostChanges } from '@/hooks/use-post-changes';
 import type { BoardPostsPage, BoardQueryFilters } from '@/types/board';
 import { mergeBoardPostsPages } from '@/utils/post-list';
 
-type Request = Required<BoardQueryFilters> & { attempt: number; revision: number };
+type Request = Required<BoardQueryFilters> & { attempt: number; revision: number; enabled: boolean };
 type PageSession = { request: Request; controller: AbortController; nextOffset: number; hasMore: boolean; inFlight: boolean };
 type PageResult = { request: Request; data: BoardPostsPage | null; error: string | null; isLoadingMore: boolean; loadMoreError: string | null };
 
-export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilters = {}) {
+export function useBoardPosts({ board = 'all', sort = 'latest', keyword = '', target = 'all' }: BoardQueryFilters = {}, enabled = true) {
   const [attempt, setAttempt] = useState(0);
   const changes = usePostChanges();
   const revision = changes.revision;
-  const request = useMemo(() => ({ board, sort, attempt, revision }), [board, sort, attempt, revision]);
+  const searchKeyword = keyword.trim();
+  const request = useMemo(() => ({ board, sort, keyword: searchKeyword, target, attempt, revision, enabled }), [board, sort, searchKeyword, target, attempt, revision, enabled]);
   const [result, setResult] = useState<PageResult | null>(null);
   const sessionRef = useRef<PageSession | null>(null);
   const viewCounts = usePostViewCounts();
@@ -52,6 +53,7 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
   }, []);
 
   useEffect(() => {
+    if (!request.enabled) return;
     const session: PageSession = { request, controller: new AbortController(), nextOffset: 0, hasMore: false, inFlight: true };
     sessionRef.current = session;
     void fetchPage(session, false);
@@ -63,14 +65,14 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
 
   const loadMore = useCallback(() => {
     const session = sessionRef.current;
-    if (!session || session.request !== request || session.inFlight || !session.hasMore) return;
+    if (!request.enabled || !session || session.request !== request || session.inFlight || !session.hasMore) return;
     session.inFlight = true;
     setResult((previous) => previous?.request === request ? { ...previous, isLoadingMore: true, loadMoreError: null } : previous);
     void fetchPage(session, true);
   }, [request, fetchPage]);
 
   // Hide the previous filter's results immediately, before effect cleanup runs.
-  const current = result?.request === request ? result : null;
+  const current = request.enabled && result?.request === request ? result : null;
   const likes = usePostLikes(current?.data?.posts.map((post) => post.id) ?? []);
   return {
     data: current?.data ? {
@@ -80,7 +82,7 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
         return { ...post, viewCount: Math.max(post.viewCount, viewCounts.get(post.id) ?? 0), commentCount: commentCounts.get(post.id) ?? post.commentCount, likeCount: like?.like_count ?? post.likeCount, isLiked: like?.is_liked ?? false };
       }),
     } : null,
-    isLoading: current === null, error: current?.error ?? null,
+    isLoading: request.enabled && current === null, error: current?.error ?? null,
     isLoadingMore: current?.isLoadingMore ?? false, loadMoreError: current?.loadMoreError ?? null,
     hasMore: current?.data?.hasMore ?? false, loadMore, retry: () => setAttempt((value) => value + 1),
   };
