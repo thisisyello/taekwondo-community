@@ -37,6 +37,7 @@ export type Post = {
 };
 
 export type BoardQueryFilters = { board?: BoardFilterType; sort?: PostSortType };
+export type PostFormData = { title: string; content: string; board: BoardType };
 
 export type BoardPostsPage = {
   posts: Post[];

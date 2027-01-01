@@ -7,6 +7,7 @@ import BoardError from '@/components/board/board-error';
 import PostDetailLoading from '@/components/board/post-detail-loading';
 import PostLikeButton from '@/components/board/post-like-button';
 import PostComments from '@/components/board/post-comments';
+import PostActionsMenu from '@/components/board/post-actions-menu';
 import TopBar from '@/components/layout/top-bar';
 import { AuthColors as colors } from '@/constants/auth-theme';
 import { usePostDetail } from '@/hooks/use-post-detail';
@@ -40,7 +41,10 @@ export default function PostDetailScreen() {
         ) : <PostComments key={post.id} postId={post.id} initialCount={post.commentCount}>
             <View style={styles.article} testID="post-detail-content">
               <Text style={styles.board}>{BOARD_LABELS[post.board]}</Text>
-              <Text role="heading" aria-level={2} style={styles.title} selectable>{post.title}</Text>
+              <View style={styles.titleRow}>
+                <Text role="heading" aria-level={2} style={styles.title} selectable>{post.title}</Text>
+                <PostActionsMenu key={`${post.id}:${post.author.id}`} post={post} />
+              </View>
               <View style={styles.metadata}>
                 <Text style={styles.author}>{post.author.nickname}</Text>
                 <Text style={styles.date}>{formatDate(post.createdAt)}{post.createdAt !== post.updatedAt ? ' (수정됨)' : ''}</Text>
@@ -67,7 +71,8 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 768, alignSelf: 'center', paddingBottom: 40 },
   article: { padding: 20, minWidth: 0 },
   board: { color: colors.error, fontSize: 12, lineHeight: 18, fontWeight: '700' },
-  title: { color: colors.text, fontSize: 22, lineHeight: 32, fontWeight: '800', marginTop: 8 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 8 },
+  title: { flex: 1, minWidth: 0, color: colors.text, fontSize: 22, lineHeight: 32, fontWeight: '800' },
   metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 },
   author: { color: colors.muted, fontSize: 13, lineHeight: 22, flexShrink: 1 },
   date: { color: colors.muted, fontSize: 13, lineHeight: 22 },

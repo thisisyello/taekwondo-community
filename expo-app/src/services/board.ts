@@ -1,7 +1,8 @@
 import { getPublicSupabase, getSupabase } from '@/lib/supabase';
-import type { BoardPostsPage, BoardQueryFilters, Post } from '@/types/board';
+import { BOARD_LABELS, type BoardPostsPage, type BoardQueryFilters, type Post, type PostFormData } from '@/types/board';
 import { isPostId, mapPost, parsePostLikeState, parsePostViewCount, type PostLikeState, type PostRow } from '@/utils/board-data';
 import { getBoardPageInfo, POSTS_PER_PAGE } from '@/utils/post-list';
+import { getPostFormErrors } from '@/utils/post-validation';
 
 // Computed-field sorting needs the full posts row, just as in the existing web app.
 const postSelect = '*,author:profiles!posts_author_id_fkey(id,nickname),comments(count)';
@@ -74,4 +75,60 @@ export async function incrementPostViewCount(postId: string): Promise<number | n
   const { data, error } = await getPublicSupabase().rpc('increment_post_view_count', { p_post_id: postId }).retry(false);
   if (error) throw new Error('조회수를 갱신하지 못했습니다.');
   return parsePostViewCount(data);
+}
+
+function validatePostForm(form: PostFormData) {
+  const errors = getPostFormErrors(form.title, form.content);
+  if (errors.title || errors.content) throw new Error(errors.title ?? errors.content);
+  if (!Object.hasOwn(BOARD_LABELS, form.board)) throw new Error('게시판을 선택해주세요.');
+}
+
+async function postMember(viewerId: string) {
+  const client = getSupabase();
+  const { data, error } = await client.auth.getSession();
+  if (error || !data.session || data.session.user.id !== viewerId) throw new Error('로그인이 만료되었습니다. 다시 로그인해주세요.');
+  return { client, authorization: `Bearer ${data.session.access_token}` };
+}
+
+function postWriteError(code: string) {
+  if (['42501', 'PGRST301', 'PGRST302'].includes(code)) return new Error('권한이 없거나 로그인이 만료되었습니다. 다시 로그인해주세요.');
+  return new Error('게시글 요청을 처리하지 못했습니다. 연결 상태를 확인하고 다시 시도해주세요.');
+}
+
+export async function getPostForEdit(postId: string, signal: AbortSignal): Promise<Post | null> {
+  if (!isPostId(postId)) return null;
+  const { data, error } = await getPublicSupabase().from('posts').select(postSelect).eq('id', postId).abortSignal(signal).maybeSingle<PostRow>();
+  if (error) throw new Error('게시글을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+  return data ? mapPost(data) : null;
+}
+
+export async function createPost(form: PostFormData, viewerId: string): Promise<string> {
+  validatePostForm(form);
+  const { client, authorization } = await postMember(viewerId);
+  const { data, error } = await client.from('posts').insert({ title: form.title.trim(), content: form.content.trim(), board: form.board })
+    .select('id').setHeader('Authorization', authorization).retry(false).single<{ id: string }>();
+  if (error) throw postWriteError(error.code);
+  if (!data || !isPostId(data.id)) throw new Error('게시글 저장 결과를 확인하지 못했습니다.');
+  return data.id;
+}
+
+export async function updatePost(postId: string, form: PostFormData, viewerId: string): Promise<string> {
+  if (!isPostId(postId)) throw new Error('유효하지 않은 게시글입니다.');
+  validatePostForm(form);
+  const { client, authorization } = await postMember(viewerId);
+  const { data, error } = await client.from('posts').update({ title: form.title.trim(), content: form.content.trim(), board: form.board })
+    .eq('id', postId).eq('author_id', viewerId).select('id').setHeader('Authorization', authorization).retry(false).maybeSingle<{ id: string }>();
+  if (error) throw postWriteError(error.code);
+  if (!data) throw new Error('게시글이 삭제되었거나 수정할 권한이 없습니다.');
+  if (data.id !== postId) throw new Error('게시글 수정 결과를 확인하지 못했습니다.');
+  return data.id;
+}
+
+export async function deletePost(postId: string, viewerId: string): Promise<void> {
+  if (!isPostId(postId)) throw new Error('유효하지 않은 게시글입니다.');
+  const { client, authorization } = await postMember(viewerId);
+  const { data, error } = await client.from('posts').delete().eq('id', postId).eq('author_id', viewerId).select('id')
+    .setHeader('Authorization', authorization).retry(false).maybeSingle<{ id: string }>();
+  if (error) throw postWriteError(error.code);
+  if (!data || data.id !== postId) throw new Error('게시글이 삭제되었거나 삭제할 권한이 없습니다.');
 }

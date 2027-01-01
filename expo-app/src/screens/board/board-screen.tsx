@@ -1,5 +1,6 @@
 import { SymbolView } from 'expo-symbols';
-import { useRef, useState } from 'react';
+import { Link } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,12 +12,18 @@ import PostSortMenu from '@/components/board/post-sort-menu';
 import TopBar from '@/components/layout/top-bar';
 import { AuthColors as colors } from '@/constants/auth-theme';
 import { useBoardPosts } from '@/hooks/use-board-posts';
+import { usePostChanges } from '@/hooks/use-post-changes';
 import type { BoardFilterType, Post, PostSortType } from '@/types/board';
 
 export default function BoardScreen() {
   const [conditions, setConditions] = useState<{ board: BoardFilterType; sort: PostSortType }>({ board: 'all', sort: 'latest' });
   const list = useRef<FlatList<Post>>(null);
   const hasScrolled = useRef(false);
+  const { revision } = usePostChanges();
+  useEffect(() => {
+    hasScrolled.current = false;
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [revision]);
   const { data, isLoading, error, isLoadingMore, loadMoreError, hasMore, loadMore, retry } = useBoardPosts(conditions);
   const posts = data?.posts ?? [];
 
@@ -67,10 +74,12 @@ export default function BoardScreen() {
           }
         />
         <View pointerEvents="box-none" style={styles.floatingArea}>
-          <Pressable disabled accessibilityRole="button" accessibilityLabel="글쓰기 (이전 예정)" accessibilityState={{ disabled: true }} style={styles.write}>
+          <Link href={{ pathname: '/posts/new', params: { board: conditions.board === 'all' ? 'free' : conditions.board } }} asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel="글쓰기" style={styles.write}>
             <SymbolView name={{ ios: 'square.and.pencil', android: 'edit_square', web: 'edit_square' }} size={19} tintColor="#ffffff" />
             <Text style={styles.writeLabel}>글쓰기</Text>
           </Pressable>
+          </Link>
         </View>
       </View>
     </SafeAreaView>
@@ -94,6 +103,6 @@ const styles = StyleSheet.create({
   end: { fontSize: 13, lineHeight: 20, color: colors.muted, paddingVertical: 12 },
   empty: { color: colors.muted, textAlign: 'center', paddingVertical: 48 },
   floatingArea: { position: 'absolute', bottom: 16, maxWidth: 768, width: '100%', alignSelf: 'center', alignItems: 'flex-end', paddingHorizontal: 20 },
-  write: { minHeight: 48, paddingHorizontal: 18, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, opacity: 0.6 },
+  write: { minHeight: 48, paddingHorizontal: 18, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary },
   writeLabel: { color: '#ffffff', fontSize: 14, lineHeight: 22, fontWeight: '700' },
 });

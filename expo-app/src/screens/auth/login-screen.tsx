@@ -17,10 +17,11 @@ import { useAuthSession } from '@/hooks/use-auth-session';
 import { useLoginForm } from '@/hooks/use-login-form';
 import { AuthColors as colors } from '@/constants/auth-theme';
 import { isPostId } from '@/utils/board-data';
+import { BOARD_LABELS, type BoardType } from '@/types/board';
 
 export default function LoginScreen() {
   const { session, isLoading: isAuthLoading, isRecovering, recoveryUserId } = useAuthSession();
-  const { notice, postId } = useLocalSearchParams<{ notice?: string; postId?: string | string[] }>();
+  const { notice, postId, action, board } = useLocalSearchParams<{ notice?: string; postId?: string | string[]; action?: string | string[]; board?: string | string[] }>();
   const noticeMessage = notice === 'reset-email-sent' ? '비밀번호 재설정 메일을 보냈습니다. 메일함과 스팸함을 확인해주세요.'
     : notice === 'password-reset-complete' ? '비밀번호가 변경되었습니다. 새 비밀번호로 로그인해주세요.' : null;
   const {
@@ -34,6 +35,8 @@ export default function LoginScreen() {
 
   if (!isAuthLoading && session && !isRecovering) {
     if (recoveryUserId) return <Redirect href="/reset-password" />;
+    if (action === 'write') return <ReturnToEditor board={typeof board === 'string' && Object.hasOwn(BOARD_LABELS, board) ? board as BoardType : 'free'} />;
+    if (action === 'edit' && typeof postId === 'string' && isPostId(postId)) return <ReturnToEditor postId={postId} />;
     if (typeof postId === 'string' && isPostId(postId)) return <ReturnToPost postId={postId} />;
     return <Redirect href="/" />;
   }
@@ -171,6 +174,15 @@ export default function LoginScreen() {
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+function ReturnToEditor({ postId, board = 'free' }: { postId?: string; board?: BoardType }) {
+  const router = useRouter();
+  useEffect(() => {
+    if (postId) router.dismissTo({ pathname: '/posts/[id]/edit', params: { id: postId } });
+    else router.dismissTo({ pathname: '/posts/new', params: { board } });
+  }, [postId, board, router]);
+  return null;
 }
 
 function ReturnToPost({ postId }: { postId: string }) {

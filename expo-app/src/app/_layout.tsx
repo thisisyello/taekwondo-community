@@ -18,6 +18,8 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="posts/[id]" options={{ title: '게시글' }} />
+          <Stack.Screen name="posts/new" options={{ title: '글쓰기' }} />
+          <Stack.Screen name="posts/[id]/edit" options={{ title: '게시글 수정' }} />
           <Stack.Screen name="login" options={{ title: '로그인' }} />
           <Stack.Screen name="signup" options={{ title: '회원가입' }} />
           <Stack.Screen name="forgot-password" options={{ title: '비밀번호 재설정' }} />

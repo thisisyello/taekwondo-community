@@ -4,16 +4,19 @@ import { getBoardPostsPage } from '@/services/board';
 import { usePostViewCounts } from '@/hooks/use-post-view-counts';
 import { usePostLikes } from '@/hooks/use-post-likes';
 import { commentCountStore, useCommentCounts } from '@/hooks/use-comment-counts';
+import { usePostChanges } from '@/hooks/use-post-changes';
 import type { BoardPostsPage, BoardQueryFilters } from '@/types/board';
 import { mergeBoardPostsPages } from '@/utils/post-list';
 
-type Request = Required<BoardQueryFilters> & { attempt: number };
+type Request = Required<BoardQueryFilters> & { attempt: number; revision: number };
 type PageSession = { request: Request; controller: AbortController; nextOffset: number; hasMore: boolean; inFlight: boolean };
 type PageResult = { request: Request; data: BoardPostsPage | null; error: string | null; isLoadingMore: boolean; loadMoreError: string | null };
 
 export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilters = {}) {
   const [attempt, setAttempt] = useState(0);
-  const request = useMemo(() => ({ board, sort, attempt }), [board, sort, attempt]);
+  const changes = usePostChanges();
+  const revision = changes.revision;
+  const request = useMemo(() => ({ board, sort, attempt, revision }), [board, sort, attempt, revision]);
   const [result, setResult] = useState<PageResult | null>(null);
   const sessionRef = useRef<PageSession | null>(null);
   const viewCounts = usePostViewCounts();
@@ -72,7 +75,7 @@ export function useBoardPosts({ board = 'all', sort = 'latest' }: BoardQueryFilt
   return {
     data: current?.data ? {
       ...current.data,
-      posts: current.data.posts.map((post) => {
+      posts: current.data.posts.filter((post) => !changes.deleted.has(post.id)).map((post) => {
         const like = likes.states.get(post.id);
         return { ...post, viewCount: Math.max(post.viewCount, viewCounts.get(post.id) ?? 0), commentCount: commentCounts.get(post.id) ?? post.commentCount, likeCount: like?.like_count ?? post.likeCount, isLiked: like?.is_liked ?? false };
       }),
